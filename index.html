@@ -145,48 +145,6 @@
       transform: translateY(1px);
     }
 
-    .focus-caption {
-      position: fixed;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-      background: rgba(18, 18, 18, 0.85);
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 12px;
-      font-weight: 300;
-      pointer-events: auto;
-    }
-
-    .focus-caption button {
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 300;
-      transition: background 0.25s ease, transform 0.2s ease;
-    }
-
-    .focus-caption button:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .focus-hint {
-      opacity: 0.75;
-    }
-
     /* ページ遷移時のなめらかなフェードレイヤー */
     #page-transition-fade {
       position: fixed;
@@ -203,75 +161,7 @@
       pointer-events: auto;
     }
 
-    /* 下部フリップ操作バー */
-    .hud {
-      position: fixed;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-      background: rgba(255, 255, 255, 0.94);
-      padding: 10px 14px;
-      border-radius: 24px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      border: 1px solid #e5e5e5;
-      z-index: 15;
-      font-size: 12px;
-      font-weight: 300;
-      color: #333;
-      transition: opacity 0.35s ease;
-    }
-
-    .hud.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .hud button {
-      border: 1px solid #d4d4d4;
-      background: #fff;
-      color: #222;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 300;
-    }
-
-    .hud button:hover {
-      background: #f2f2f2;
-    }
-
-    .lane-badge {
-      font-weight: 400;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #f4f4f5;
-    }
-
-    .hud-hint {
-      font-size: 11px;
-      font-weight: 300;
-      color: #666;
-    }
-
     @media (max-width: 600px) {
-      .hud {
-        gap: 6px;
-        padding: 8px 12px;
-      }
-
-      .hud-hint,
-      .focus-hint {
-        display: none;
-      }
-
       #focus-action-row {
         gap: 20px;
       }
@@ -304,24 +194,10 @@
       <button id="focus-back-btn" type="button">back</button>
       <button id="play-artist-btn" type="button">Play this Artist</button>
     </div>
-    <div class="focus-caption">
-      <button id="focus-prev-btn">← 前へ</button>
-      <span id="focus-title">TRACK 01</span>
-      <button id="focus-next-btn">次へ →</button>
-      <span class="focus-hint">背景タップ / スワイプで切替</span>
-    </div>
   </div>
 
   <!-- ページ遷移フェード用オーバーレイ -->
   <div id="page-transition-fade"></div>
-
-  <!-- フリップ操作バー -->
-  <div class="hud" id="main-hud">
-    <span class="lane-badge" id="active-lane-label">列: 左列</span>
-    <button id="prev-btn">← 戻す</button>
-    <button id="next-btn">めくる →</button>
-    <span class="hud-hint">上下ドラッグでめくり / 余白ドラッグで視点回転 / タップで中央表示</span>
-  </div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -352,7 +228,7 @@
       lookAtX: 0.000,            // 注視点 X
       lookAtY: 0.590,            // 注視点 Y
       lookAtZ: -0.050,           // 注視点 Z
-      discExitSpeed: 0.92,       // レコード盤が右口からまっすぐ右へはける速さ
+      discExitSpeed: 0.6,       // レコード盤が右口からまっすぐ右へはける速さ
       boxTintColor: '#ffffff',   // record-box.glb の色味調整カラー
       boxTintStrength: 0.47,     // 0.0 = 元色そのまま / 1.0 = 指定色に強く乗算
       boxBrightness: 0.57,       // 明るさ倍率
@@ -493,6 +369,15 @@
     addLightsToScene(scene);
     addLightsToScene(focusScene);
 
+    // ファイルパスから拡張子を除いた名前を取得（例: "./lymph.JPG" -> "lymph"）
+    function extractPhotoBaseName(imageUrl) {
+      if (!imageUrl) return '';
+      const cleanPath = String(imageUrl).split('?')[0].split('#')[0];
+      const fileName = cleanPath.split('/').pop() || '';
+      const lastDot = fileName.lastIndexOf('.');
+      return lastDot > 0 ? fileName.slice(0, lastDot) : fileName;
+    }
+
     // "TRACK 01" を ["TRACK", "01"] の2行に分割
     function splitTrackLabel(trackTitle) {
       const trimmed = String(trackTitle || 'TRACK 01').trim();
@@ -503,8 +388,8 @@
       return [trimmed, ''];
     }
 
-    // レコード盤テクスチャ生成（白丸レーベルにTRACKと数字を左揃え2行で正位置描画・細めフォント）
-    function createRealisticVinylTextures(trackTitle = 'TRACK 01') {
+    // レコード盤テクスチャ生成（写真名があれば白丸レーベルに正位置描画、なければトラック名を表示）
+    function createRealisticVinylTextures(labelText = 'TRACK 01', isPhotoName = false) {
       const size = 2048;
       const cx = size / 2;
       const cy = size / 2;
@@ -592,26 +477,39 @@
       ctx.arc(cx, cy, labelR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 白丸内に TRACK と数字を左揃えの2行で正位置描画（細めのウェイト）
-      const [lineTop, lineBottom] = splitTrackLabel(trackTitle);
+      // 白丸内に正位置描画
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = '#0d0d0e';
-      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
-      const textX = -labelR * 0.56;
-      const topFontSize = Math.round(labelR * 0.24);
-      const bottomFontSize = Math.round(labelR * 0.36);
-      const lineGap = Math.round(labelR * 0.05);
+      if (isPhotoName) {
+        const cleanLabel = String(labelText || '').trim();
+        ctx.textAlign = 'center';
+        const maxWidth = labelR * 1.48;
+        let fontSize = Math.round(labelR * 0.34);
+        ctx.font = `300 ${fontSize}px ${HELVETICA_FONT}`;
+        while (fontSize > 24 && ctx.measureText(cleanLabel).width > maxWidth) {
+          fontSize -= 2;
+          ctx.font = `300 ${fontSize}px ${HELVETICA_FONT}`;
+        }
+        ctx.fillText(cleanLabel, 0, 0);
+      } else {
+        const [lineTop, lineBottom] = splitTrackLabel(labelText);
+        ctx.textAlign = 'left';
+        const textX = -labelR * 0.56;
+        const topFontSize = Math.round(labelR * 0.24);
+        const bottomFontSize = Math.round(labelR * 0.36);
+        const lineGap = Math.round(labelR * 0.05);
 
-      ctx.font = `300 ${topFontSize}px ${HELVETICA_FONT}`;
-      ctx.fillText(lineTop, textX, -bottomFontSize * 0.42 - lineGap);
+        ctx.font = `300 ${topFontSize}px ${HELVETICA_FONT}`;
+        ctx.fillText(lineTop, textX, -bottomFontSize * 0.42 - lineGap);
 
-      if (lineBottom) {
-        ctx.font = `300 ${bottomFontSize}px ${HELVETICA_FONT}`;
-        ctx.fillText(lineBottom, textX, topFontSize * 0.55 + lineGap);
+        if (lineBottom) {
+          ctx.font = `300 ${bottomFontSize}px ${HELVETICA_FONT}`;
+          ctx.fillText(lineBottom, textX, topFontSize * 0.55 + lineGap);
+        }
       }
       ctx.restore();
 
@@ -730,19 +628,47 @@
       return tex;
     }
 
+    const sleeveTextureLoader = new THREE.TextureLoader();
+
+    function loadSleeveTexture(imageUrl, fallbackTitle, fallbackSub, fallbackBg, fallbackAccent) {
+      const fallbackTex = createPlaceholderSleeveTexture(
+        fallbackTitle,
+        fallbackSub,
+        fallbackBg,
+        fallbackAccent
+      );
+      if (!imageUrl) return fallbackTex;
+
+      const tex = sleeveTextureLoader.load(
+        imageUrl,
+        (loaded) => {
+          loaded.colorSpace = THREE.SRGBColorSpace;
+          loaded.anisotropy = 16;
+          loaded.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          console.warn(`ジャケット画像の読み込みに失敗したため代替表示を使用します: ${imageUrl}`);
+        }
+      );
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 16;
+      return tex;
+    }
+
     const palette = [
-      ['TRACK 01', 'SIDE A - SAMPLE', '#1f2937', '#f97316'],
-      ['TRACK 02', 'DEEP GROOVE', '#7c2d12', '#fbbf24'],
-      ['TRACK 03', 'NIGHT SESSION', '#1e3a8a', '#38bdf8'],
-      ['TRACK 04', 'DUB PLATE', '#14532d', '#4ade80'],
-      ['TRACK 05', 'ANALOG TAPE', '#4c1d95', '#c084fc'],
-      ['TRACK 06', 'CLUB MIX', '#831843', '#f472b6'],
-      ['TRACK 07', 'MORNING LIGHT', '#78350f', '#fb923c'],
-      ['TRACK 08', 'BONUS CUT', '#0f172a', '#94a3b8'],
-      ['TRACK 09', 'SUB BASS', '#1e293b', '#2dd4bf'],
-      ['TRACK 10', 'WARM VINYL', '#451a03', '#f59e0b'],
-      ['TRACK 11', 'LATE HOURS', '#172554', '#60a5fa'],
-      ['TRACK 12', 'ACID SKETCH', '#052e16', '#34d399'],
+      ['TRACK 01', 'SIDE A - SAMPLE', '#1f2937', '#f97316', null],
+      ['TRACK 02', 'DEEP GROOVE', '#7c2d12', '#fbbf24', null],
+      ['TRACK 03', 'NIGHT SESSION', '#1e3a8a', '#38bdf8', null],
+      ['TRACK 04', 'DUB PLATE', '#14532d', '#4ade80', null],
+      ['TRACK 05', 'ANALOG TAPE', '#4c1d95', '#c084fc', null],
+      ['TRACK 06', 'CLUB MIX', '#831843', '#f472b6', null],
+      ['TRACK 07', 'MORNING LIGHT', '#78350f', '#fb923c', null],
+      ['TRACK 08', 'BONUS CUT', '#0f172a', '#94a3b8', null],
+      ['TRACK 09', 'SUB BASS', '#1e293b', '#2dd4bf', null],
+      ['TRACK 10', 'WARM VINYL', '#451a03', '#f59e0b', null],
+      ['TRACK 11', 'LATE HOURS', '#172554', '#60a5fa', null],
+      ['TRACK 12', 'LYMPH', '#052e16', '#34d399', './lymph.JPG'],
     ];
 
     const sharedInnerVinylMat = new THREE.MeshStandardMaterial({
@@ -935,7 +861,7 @@
       d.innerDiscGroup.position.set(0.022 + safePeek, 0, 0);
     }
 
-    function createRecordItem(index, laneIndex, texture, title, trackTitle) {
+    function createRecordItem(index, laneIndex, texture, title, trackTitle, discLabelText, isPhotoName) {
       const pivot = new THREE.Group();
       const baseSize = 1.0;
 
@@ -954,6 +880,8 @@
         laneIndex,
         title,
         trackTitle,
+        discLabelText,
+        isPhotoName,
         texture,
         sleeveAssembly,
         flipProgress: 0
@@ -969,14 +897,19 @@
     const laneNames = ['左列', '右列'];
     for (let laneIdx = 0; laneIdx < 2; laneIdx++) {
       for (let i = 0; i < CONFIG.recordsPerLane; i++) {
-        const [title, sub, bg, acc] = palette[(i + laneIdx * 3) % palette.length];
-        const tex = createPlaceholderSleeveTexture(title, sub, bg, acc);
+        const [title, sub, bg, acc, imageUrl] = palette[(i + laneIdx * 3) % palette.length];
+        const tex = loadSleeveTexture(imageUrl, title, sub, bg, acc);
+        const photoBaseName = extractPhotoBaseName(imageUrl);
+        const isPhotoName = Boolean(photoBaseName);
+        const discLabelText = isPhotoName ? photoBaseName : title;
         const rec = createRecordItem(
           i,
           laneIdx,
           tex,
           `${laneNames[laneIdx]} #${i + 1} — ${title}`,
-          title
+          title,
+          discLabelText,
+          isPhotoName
         );
         lanes[laneIdx].push(rec);
         allRecords.push(rec);
@@ -995,7 +928,7 @@
     focusScene.add(focusSleeveAssembly);
 
     // フォーカスジャケットの右開口部からまっすぐ右側へ抜き出されてはけるレコード盤メッシュ
-    const initialDiscTex = createRealisticVinylTextures('TRACK 01');
+    const initialDiscTex = createRealisticVinylTextures('TRACK 01', false);
     const exitDiscPivot = new THREE.Group();
     const exitDiscGeo = new THREE.CylinderGeometry(0.478, 0.478, 0.008, 96);
     exitDiscGeo.rotateX(Math.PI / 2);
@@ -1011,10 +944,12 @@
     exitDiscPivot.visible = false;
     focusScene.add(exitDiscPivot);
 
-    function applyTrackToExitDisc(trackTitle) {
+    function applyTrackToExitDisc(record) {
+      const labelText = record?.userData?.discLabelText || record?.userData?.trackTitle || 'TRACK 01';
+      const isPhotoName = Boolean(record?.userData?.isPhotoName);
       const prevMap = exitDiscMat.map;
       const prevBump = exitDiscMat.bumpMap;
-      const nextTex = createRealisticVinylTextures(trackTitle);
+      const nextTex = createRealisticVinylTextures(labelText, isPhotoName);
       exitDiscMat.map = nextTex.colorTexture;
       exitDiscMat.bumpMap = nextTex.bumpTexture;
       exitDiscMat.needsUpdate = true;
@@ -1053,7 +988,7 @@
 
     function triggerRightDiscExit() {
       if (!focusedRecord || isNavigatingToSample || discExitState === 'SLIDING_RIGHT') return;
-      applyTrackToExitDisc(focusedRecord.userData.trackTitle);
+      applyTrackToExitDisc(focusedRecord);
       if (focusSleeveAssembly.userData.innerDiscGroup) {
         focusSleeveAssembly.userData.innerDiscGroup.visible = false;
       }
@@ -1139,10 +1074,6 @@
 
     const backdropEl = document.getElementById('focus-backdrop');
     const focusUiEl = document.getElementById('focus-ui');
-    const focusTitleEl = document.getElementById('focus-title');
-    const focusPrevBtn = document.getElementById('focus-prev-btn');
-    const focusNextBtn = document.getElementById('focus-next-btn');
-    const mainHudEl = document.getElementById('main-hud');
 
     function getFocusDistance() {
       const aspect = Math.max(0.35, camera.aspect || 1);
@@ -1201,7 +1132,7 @@
       resetExitDisc();
       focusedRecord = record;
       focusAnimProgress = 0;
-      applyTrackToExitDisc(record.userData.trackTitle);
+      applyTrackToExitDisc(record);
 
       record.updateWorldMatrix(true, true);
       const innerAssembly = record.userData.sleeveAssembly || record.children[0];
@@ -1217,7 +1148,6 @@
         CONFIG.discPeekOffset,
         CONFIG.pocketMouthBulge
       );
-      focusTitleEl.textContent = record.userData.title;
       updateFocusActionRowStyleAndPosition(getUnifiedFocusScale());
 
       focusSleeveAssembly.position.copy(focusStartPos);
@@ -1227,7 +1157,6 @@
 
       backdropEl.classList.add('active');
       focusUiEl.classList.add('active');
-      mainHudEl.classList.add('hidden');
       topBrandTitleEl.classList.add('hidden');
     }
 
@@ -1242,7 +1171,6 @@
       focusedRecord = null;
       backdropEl.classList.remove('active');
       focusUiEl.classList.remove('active');
-      mainHudEl.classList.remove('hidden');
       topBrandTitleEl.classList.remove('hidden');
     }
 
@@ -1261,8 +1189,6 @@
 
     focusBackBtnEl.addEventListener('click', closeFocus);
     backdropEl.addEventListener('click', closeFocus);
-    focusPrevBtn.addEventListener('click', () => stepFocusedRecord(-1));
-    focusNextBtn.addEventListener('click', () => stepFocusedRecord(1));
     playArtistBtnEl.addEventListener('click', triggerRightDiscExit);
 
     window.addEventListener('keydown', (e) => {
@@ -1276,23 +1202,15 @@
     let activeLane = 0;
     let flipCursor = [0, 0];
 
-    const activeLaneLabel = document.getElementById('active-lane-label');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-
     function setActiveLane(laneIdx) {
       if (activeLane === laneIdx) return;
       activeLane = laneIdx;
-      activeLaneLabel.textContent = `列: ${laneNames[activeLane]}`;
     }
 
     function stepFlip(delta, targetLane = activeLane) {
       const maxIdx = lanes[targetLane].length;
       flipCursor[targetLane] = THREE.MathUtils.clamp(flipCursor[targetLane] + delta, 0, maxIdx);
     }
-
-    prevBtn.addEventListener('click', () => stepFlip(-1));
-    nextBtn.addEventListener('click', () => stepFlip(1));
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -1369,11 +1287,7 @@
     });
 
     window.addEventListener('pointerdown', (e) => {
-      if (
-        e.target.closest('button') ||
-        e.target.closest('.hud') ||
-        e.target.closest('.focus-caption')
-      ) return;
+      if (e.target.closest('button')) return;
 
       lastX = e.clientX;
       lastY = e.clientY;
@@ -1428,7 +1342,7 @@
           }
           return;
         }
-        if (e.target.closest('button') || e.target.closest('.hud')) return;
+        if (e.target.closest('button')) return;
         e.preventDefault();
         const { lane } = inspectPointer(e);
         stepFlip(e.deltaY * 0.003, lane);
